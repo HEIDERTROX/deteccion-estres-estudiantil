@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación de Riesgo - Asistente IA</title>
+    <!-- Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; background: #f0f2f5; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        h1 { color: #003366; text-align: center; }
+        .form-group { margin-bottom: 15px; display: flex; flex-wrap: wrap; align-items: center; }
+        label { width: 180px; font-weight: bold; margin-right: 15px; }
+        input, select { flex: 1; padding: 8px 12px; border-radius: 6px; border: 1px solid #ccc; min-width: 200px; }
+        button { background: #003366; color: white; border: none; padding: 10px 20px; border-radius: 30px; cursor: pointer; font-size: 1rem; margin-right: 10px; margin-top: 10px; }
+        button:hover { background: #0055aa; }
+        .resultado { margin-top: 20px; padding: 15px; border-radius: 10px; background: #e9ecef; font-weight: bold; display: none; }
+        .riesgo { color: #dc3545; }
+        .seguro { color: #28a745; }
+        .graficas-container { display: flex; flex-wrap: wrap; gap: 30px; margin-top: 30px; }
+        .grafica { flex: 1; min-width: 250px; background: #f8f9fa; padding: 15px; border-radius: 10px; }
+        canvas { max-height: 300px; width: 100%; }
+        hr { margin: 30px 0; }
+        .stats { background: #e2e6ea; padding: 10px; border-radius: 10px; margin-top: 20px; }
+        .stats p { margin: 5px 0; }
+        .btn-pdf { background: #28a745; }
+        .btn-pdf:hover { background: #218838; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🧠 Evaluación Individual de Riesgo Académico</h1>
+    <p>Complete los datos del estudiante para obtener la predicción y comparativa con el grupo general.</p>
+
+    <div class="form-group"><label>📚 Semestre (1-10):</label><input type="number" id="semestre" min="1" max="10" value="5"></div>
+    <div class="form-group"><label>⏱️ Minutos de trayecto:</label><input type="number" id="minutos_trayecto" value="60"></div>
+    <div class="form-group"><label>📊 Asistencia (%):</label><input type="number" id="asistencia" min="0" max="100" value="80"></div>
+    <div class="form-group"><label>📝 Actividades entregadas (%):</label><input type="number" id="actividades" min="0" max="100" value="50"></div>
+    <div class="form-group"><label>😰 Nivel de estrés (1-100):</label><input type="number" id="estres" min="1" max="100" value="90"></div>
+    <div class="form-group"><label>💼 ¿Trabaja?</label><select id="trabaja"><option value="Si">Sí</option><option value="No">No</option></select></div>
+    <div class="form-group"><label>🌞 Jornada:</label><select id="jornada"><option value="Diurna">Diurna</option><option value="Nocturna">Nocturna</option></select></div>
+
+    <button id="btnEvaluar">🔍 Evaluar Estudiante</button>
+    <button id="btnPDF" class="btn-pdf">📄 Descargar Reporte PDF</button>
+
+    <div id="resultado" class="resultado"></div>
+
+    <hr>
+    <h3>📊 Comparativa con la universidad</h3>
+    <div id="statsGlobales" class="stats">Cargando estadísticas globales...</div>
+
+    <div class="graficas-container">
+        <div class="grafica"><canvas id="barChart"></canvas></div>
+        <div class="grafica"><canvas id="pieChart"></canvas></div>
+    </div>
+</div>
+
+<script>
+    let barChart, pieChart;
+    let globalStats = {};
+
+    // Cargar estadísticas globales desde la API
+    async function cargarEstadisticas() {
+        try {
+            const res = await fetch('http://localhost:8000/estadisticas');
+            if (!res.ok) throw new Error('Error al cargar estadísticas');
+            globalStats = await res.json();
+            document.getElementById('statsGlobales').innerHTML = `
+                <p><strong>Total estudiantes analizados:</strong> ${globalStats.total_estudiantes}</p>
+                <p><strong>Promedio asistencia:</strong> ${globalStats.prom_asistencia.toFixed(1)}%</p>
+                <p><strong>Promedio actividades:</strong> ${globalStats.prom_actividades.toFixed(1)}%</p>
+                <p><strong>Estrés promedio:</strong> ${globalStats.prom_estres.toFixed(1)}</p>
+                <p><strong>Porcentaje de riesgo global:</strong> ${globalStats.porc_riesgo.toFixed(1)}%</p>
+                <p><strong>Estudiantes que trabajan:</strong> ${globalStats.porc_trabaja.toFixed(1)}%</p>
+            `;
+            // Inicializar gráficas con valores por defecto (estudiante sin datos aún)
+            actualizarGraficas(null);
+        } catch (error) {
+            document.getElementById('statsGlobales').innerHTML = `<p style="color:red;">Error al conectar con la API: ${error.message}</p>`;
+        }
+    }
+
+    // Actualizar gráficas con datos del estudiante (o null para solo globales)
+    function actualizarGraficas(estudiante) {
+        const globalVals = [globalStats.prom_asistencia, globalStats.prom_actividades, globalStats.prom_estres];
+        const alumnoVals = estudiante ? [estudiante.Asistencia, estudiante.Actividades, estudiante.Estres] : [0, 0, 0];
+
+        if (barChart) barChart.destroy();
+        const ctxBar = document.getElementById('barChart').getContext('2d');
+        barChart = new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: ['Asistencia (%)', 'Actividades (%)', 'Estrés (1-100)'],
+                datasets: [
+                    { label: 'Estudiante', data: alumnoVals, backgroundColor: '#003366' },
+                    { label: 'Promedio Universidad', data: globalVals, backgroundColor: '#99ccff' }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: true }
+        });
+
+        if (pieChart) pieChart.destroy();
+        const ctxPie = document.getElementById('pieChart').getContext('2d');
+        const riesgoGlobal = globalStats.porc_riesgo;
+        const seguroGlobal = 100 - riesgoGlobal;
+        pieChart = new Chart(ctxPie, {
+            type: 'pie',
+            data: {
+                labels: ['Seguro', 'Riesgo'],
+                datasets: [{ data: [seguroGlobal, riesgoGlobal], backgroundColor: ['#4CAF50', '#FF5252'] }]
+            },
+            options: { responsive: true }
+        });
+    }
+
+    // Evaluar estudiante
+    async function evaluarEstudiante() {
+        const estudiante = {
+            Semestre: parseInt(document.getElementById('semestre').value),
+            Minutos_Trayecto: parseInt(document.getElementById('minutos_trayecto').value),
+            Asistencia: parseInt(document.getElementById('asistencia').value),
+            Actividades: parseInt(document.getElementById('actividades').value),
+            Estres: parseInt(document.getElementById('estres').value),
+            Trabaja: document.getElementById('trabaja').value,
+            Jornada: document.getElementById('jornada').value
+        };
+
+        const resultadoDiv = document.getElementById('resultado');
+        resultadoDiv.style.display = 'block';
+        resultadoDiv.innerHTML = '🔄 Analizando...';
+
+        try {
+            const res = await fetch('http://localhost:8000/predecir', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(estudiante)
+            });
+            if (!res.ok) throw new Error('Error en la predicción');
+            const data = await res.json();
+            resultadoDiv.innerHTML = `
+                <h3>🎓 Resultado:</h3>
+                <p><strong>Estado:</strong> <span class="${data.estado === 'Riesgo' ? 'riesgo' : 'seguro'}">${data.estado}</span></p>
+                <p><strong>Probabilidad de riesgo:</strong> ${(data.probabilidad_riesgo * 100).toFixed(2)}%</p>
+                <p><strong>Recomendación:</strong> ${data.estado === 'Riesgo' ? '⚠️ Se recomienda intervención inmediata de bienestar universitario.' : '✅ El estudiante se encuentra dentro de los parámetros normales.'}</p>
+            `;
+            // Actualizar gráficas con los datos del estudiante
+            actualizarGraficas(estudiante);
+        } catch (error) {
+            resultadoDiv.innerHTML = `<p style="color:red;">❌ Error: ${error.message}</p>`;
+        }
+    }
+
+    // Descargar PDF
+    async function descargarPDF() {
+        const estudiante = {
+            Semestre: parseInt(document.getElementById('semestre').value),
+            Minutos_Trayecto: parseInt(document.getElementById('minutos_trayecto').value),
+            Asistencia: parseInt(document.getElementById('asistencia').value),
+            Actividades: parseInt(document.getElementById('actividades').value),
+            Estres: parseInt(document.getElementById('estres').value),
+            Trabaja: document.getElementById('trabaja').value,
+            Jornada: document.getElementById('jornada').value
+        };
+
+        try {
+            const res = await fetch('http://localhost:8000/reporte_pdf', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(estudiante)
+            });
+            if (!res.ok) throw new Error('Error al generar PDF');
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'reporte_estudiante.pdf';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            alert('Error al descargar PDF: ' + error.message);
+        }
+    }
+
+    // Eventos
+    document.getElementById('btnEvaluar').addEventListener('click', evaluarEstudiante);
+    document.getElementById('btnPDF').addEventListener('click', descargarPDF);
+
+    // Cargar estadísticas al iniciar
+    cargarEstadisticas();
+</script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduCare IA - Detección de Estrés Académico</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f5f7fc 0%, #eef2f9 100%); color: #1e2a3e; line-height: 1.5; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        .navbar { background: rgba(255,255,255,0.96); backdrop-filter: blur(10px); box-shadow: 0 4px 20px rgba(0,0,0,0.03); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(0,51,102,0.1); }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; flex-wrap: wrap; }
+        .logo h2 { font-size: 1.6rem; font-weight: 700; background: linear-gradient(135deg, #003366, #0066a1); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-links a { text-decoration: none; font-weight: 500; color: #1e2a3e; transition: 0.2s; }
+        .nav-links a:hover { color: #003366; }
+        .btn-primary { background: #003366; color: white; border: none; padding: 0.9rem 2rem; font-size: 1.1rem; font-weight: 600; border-radius: 40px; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 10px; }
+        .btn-primary:hover { background: #0a4b7a; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,51,102,0.2); }
+        .btn-univ { background: white; border: 1px solid #003366; color: #003366; padding: 0.6rem 1.5rem; border-radius: 40px; margin: 0.5rem; cursor: pointer; transition: 0.2s; font-weight: 500; }
+        .btn-univ.active { background: #003366; color: white; }
+        .btn-univ:hover { background: #e0e7ff; }
+        .btn-func { background: #f0f2f5; border: none; padding: 0.8rem 1.5rem; border-radius: 40px; margin: 0.5rem; cursor: pointer; font-weight: 500; transition: 0.2s; }
+        .btn-func:hover { background: #003366; color: white; }
+        .seccion-dinamica { margin-top: 2rem; padding: 2rem; background: white; border-radius: 24px; box-shadow: 0 12px 28px rgba(0,0,0,0.05); }
+        .card-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0; }
+        .stat-card { background: #f8fafc; padding: 1rem; border-radius: 20px; text-align: center; }
+        .stat-number { font-size: 2rem; font-weight: 700; color: #003366; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #003366; color: white; }
+        .comparador { display: flex; gap: 2rem; flex-wrap: wrap; }
+        .comparador-col { flex: 1; background: #f9f9f9; padding: 1rem; border-radius: 16px; }
+        input, select { width: 100%; padding: 0.5rem; margin: 0.5rem 0; border-radius: 8px; border: 1px solid #ccc; }
+        .footer { background: #0f172a; color: #cbd5e1; text-align: center; padding: 2rem 0; margin-top: 3rem; }
+        .section-title { text-align: center; font-size: 2rem; font-weight: 700; margin-bottom: 2rem; color: #003366; }
+        .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; }
+        .card { background: white; border-radius: 24px; padding: 1.8rem; box-shadow: 0 12px 28px rgba(0,0,0,0.05); text-align: center; }
+        .card i { font-size: 2.5rem; color: #003366; margin-bottom: 1rem; }
+        .hero { text-align: center; padding: 3rem 0; }
+        .hero h1 { font-size: 2.8rem; font-weight: 800; background: linear-gradient(120deg, #003366, #1b6b8f); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 1rem; }
+        .oculto { display: none; }
+        @media (max-width: 768px) { .comparador { flex-direction: column; } }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="container nav-container">
+        <div class="logo"><h2>EduCare IA <span>| Bienestar estudiantil</span></h2></div>
+        <div class="nav-links">
+            <a href="#inicio">Inicio</a>
+            <a href="#objetivo">Objetivo</a>
+            <a href="#beneficios">Beneficios</a>
+        </div>
+    </div>
+</nav>
+
+<main>
+    <!-- Hero con botón principal -->
+    <div class="hero container" id="inicio">
+        <h1>Detección temprana de estrés académico</h1>
+        <p>Un asistente inteligente que ayuda a docentes y universidades a identificar estudiantes en riesgo de reprobación.</p>
+        <button id="btnMostrarUniversidades" class="btn-primary"><i class="fas fa-chalkboard-user"></i> Probar herramienta IA</button>
+    </div>
+
+    <!-- Sección objetivo -->
+    <div class="container" id="objetivo" style="margin-top: 2rem;">
+        <h2 class="section-title">🎯 Objetivo del proyecto</h2>
+        <div class="grid-cards">
+            <div class="card"><i class="fas fa-chart-line"></i><h3>Predecir riesgo</h3><p>Identificar patrones de asistencia, entregas y estrés que anticipen una posible reprobación.</p></div>
+            <div class="card"><i class="fas fa-hand-holding-heart"></i><h3>Intervención temprana</h3><p>Alertar a tutores para actuar antes de que el estudiante abandone.</p></div>
+            <div class="card"><i class="fas fa-robot"></i><h3>IA explicable</h3><p>Regresión logística con recomendaciones personalizadas.</p></div>
+        </div>
+    </div>
+
+    <!-- Sección beneficios -->
+    <div class="container" id="beneficios" style="margin-top: 2rem;">
+        <h2 class="section-title">✨ Beneficios clave</h2>
+        <div class="grid-cards">
+            <div class="card"><i class="fas fa-clock"></i><h3>Ahorro de tiempo</h3><p>Automatiza el análisis de cientos de estudiantes.</p></div>
+            <div class="card"><i class="fas fa-chart-pie"></i><h3>Estadísticas globales</h3><p>Comparativas con gráficos interactivos.</p></div>
+            <div class="card"><i class="fas fa-file-pdf"></i><h3>Reportes descargables</h3><p>PDF con gráficos de barras y pastel.</p></div>
+            <div class="card"><i class="fas fa-graduation-cap"></i><h3>Enfoque preventivo</h3><p>Reduce la deserción estudiantil.</p></div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN DE UNIVERSIDADES (inicialmente oculta) -->
+    <div id="seccionUniversidades" class="container oculto" style="margin-top: 3rem; margin-bottom: 2rem;">
+        <h2 class="section-title">🏛️ Selecciona tu universidad</h2>
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 1rem 0;">
+            <button class="btn-univ" data-univ="compensar">Fundación Universitaria Compensar</button>
+            <button class="btn-univ" data-univ="pend1">Universidad de los Andes (Pendiente)</button>
+            <button class="btn-univ" data-univ="pend2">Universidad Nacional (Pendiente)</button>
+            <button class="btn-univ" data-univ="pend3">Universidad Javeriana (Pendiente)</button>
+            <button class="btn-univ" data-univ="pend4">Universidad Distrital (Pendiente)</button>
+            <button class="btn-univ" data-univ="pend5">Universidad del Rosario (Pendiente)</button>
+        </div>
+        <div id="funciones-container" style="text-align: center; margin: 1rem 0; display: none;">
+            <button class="btn-func" data-func="deteccion">🧑‍🎓 Detección de estudiante</button>
+            <button class="btn-func" data-func="envivo">📊 En vivo (Estadísticas)</button>
+            <button class="btn-func" data-func="ranking">🏆 Ranking Top 5 riesgo</button>
+            <button class="btn-func" data-func="comparador">⚖️ Comparador de dos estudiantes</button>
+        </div>
+        <div id="contenido-dinamico" class="seccion-dinamica" style="display: none;">
+            <!-- Aquí se carga contenido dinámico según funcionalidad -->
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <p><i class="fas fa-university"></i> Proyecto de inteligencia artificial - Detección de estrés académico</p>
+        <p style="margin-top: 0.5rem; font-size: 0.8rem;">Modelo basado en regresión logística | Datos sintéticos representativos</p>
+    </div>
+</footer>
+
+<script>
+    // Mostrar sección de universidades al hacer clic en el botón principal
+    const btnMostrar = document.getElementById('btnMostrarUniversidades');
+    const seccionUniv = document.getElementById('seccionUniversidades');
+    btnMostrar.addEventListener('click', () => {
+        seccionUniv.classList.remove('oculto');
+        seccionUniv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // Elementos dinámicos
+    const univButtons = document.querySelectorAll('.btn-univ');
+    const funcionesDiv = document.getElementById('funciones-container');
+    const contenidoDiv = document.getElementById('contenido-dinamico');
+    let universidadActiva = null;
+
+    // Lógica de selección de universidad
+    univButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const univ = btn.getAttribute('data-univ');
+            universidadActiva = univ;
+            if (univ === 'compensar') {
+                funcionesDiv.style.display = 'block';
+                contenidoDiv.style.display = 'block';
+                cargarEnVivo(); // por defecto muestra estadísticas
+            } else {
+                funcionesDiv.style.display = 'none';
+                contenidoDiv.style.display = 'block';
+                contenidoDiv.innerHTML = `<div style="text-align:center; padding:2rem;"><i class="fas fa-hourglass-half"></i> <strong>Próximamente</strong><br>Esta universidad estará disponible pronto.</div>`;
+            }
+        });
+    });
+
+    // Funcionalidad: Detección de estudiante (redirige a index.html)
+    function cargarDeteccion() {
+        window.location.href = 'index.html';
+    }
+
+    // Funcionalidad: En vivo (estadísticas globales)
+    async function cargarEnVivo() {
+        if (universidadActiva !== 'compensar') return;
+        contenidoDiv.innerHTML = '<div style="text-align:center;">Cargando estadísticas...</div>';
+        try {
+            const response = await fetch('http://localhost:8000/estadisticas');
+            if (!response.ok) throw new Error('Error al cargar estadísticas');
+            const stats = await response.json();
+            contenidoDiv.innerHTML = `
+                <h3><i class="fas fa-chart-line"></i> Estadísticas globales en vivo</h3>
+                <div class="card-stats">
+                    <div class="stat-card"><div class="stat-number">${stats.total_estudiantes}</div><div>Estudiantes analizados</div></div>
+                    <div class="stat-card"><div class="stat-number">${stats.prom_asistencia.toFixed(1)}%</div><div>Asistencia promedio</div></div>
+                    <div class="stat-card"><div class="stat-number">${stats.prom_actividades.toFixed(1)}%</div><div>Actividades promedio</div></div>
+                    <div class="stat-card"><div class="stat-number">${stats.prom_estres.toFixed(1)}</div><div>Estrés promedio</div></div>
+                    <div class="stat-card"><div class="stat-number">${stats.porc_riesgo.toFixed(1)}%</div><div>Riesgo global</div></div>
+                    <div class="stat-card"><div class="stat-number">${stats.porc_trabaja.toFixed(1)}%</div><div>Trabajan y estudian</div></div>
+                </div>
+            `;
+        } catch (error) {
+            contenidoDiv.innerHTML = `<div style="color:red;">Error al conectar con la API: ${error.message}</div>`;
+        }
+    }
+
+    // Funcionalidad: Ranking Top 5
+    async function cargarRanking() {
+        if (universidadActiva !== 'compensar') return;
+        contenidoDiv.innerHTML = '<div style="text-align:center;">Cargando ranking...</div>';
+        try {
+            const response = await fetch('http://localhost:8000/ranking');
+            if (!response.ok) throw new Error('Error al cargar ranking');
+            const data = await response.json();
+            let html = '<h3><i class="fas fa-trophy"></i> Top 5 estudiantes con mayor riesgo</h3><table><tr><th>Semestre</th><th>Trayecto</th><th>Asistencia</th><th>Actividades</th><th>Estrés</th><th>Trabaja</th><th>Jornada</th><th>Prob. Riesgo</th></tr>';
+            data.ranking.forEach(est => {
+                html += `<tr>
+                    <td>${est.Semestre}</td>
+                    <td>${est.Minutos_Trayecto}</td>
+                    <td>${est.Asistencia}%</td>
+                    <td>${est.Actividades}%</td>
+                    <td>${est.Estres}</td>
+                    <td>${est.Trabaja}</td>
+                    <td>${est.Jornada}</td>
+                    <td><strong>${est.Prob_Riesgo.toFixed(1)}%</strong></td>
+                </tr>`;
+            });
+            html += `</table><p style="margin-top:1rem;">* Basado en el modelo predictivo.</p>`;
+            contenidoDiv.innerHTML = html;
+        } catch (error) {
+            contenidoDiv.innerHTML = `<div style="color:red;">Error: ${error.message}</div>`;
+        }
+    }
+
+    // Funcionalidad: Comparador de dos estudiantes (formularios dobles)
+    function cargarComparador() {
+        if (universidadActiva !== 'compensar') return;
+        contenidoDiv.innerHTML = `
+            <h3><i class="fas fa-balance-scale"></i> Comparador de dos estudiantes</h3>
+            <div class="comparador">
+                <div class="comparador-col">
+                    <h4>Estudiante A</h4>
+                    <label>Semestre:</label><input type="number" id="semA" value="5">
+                    <label>Minutos trayecto:</label><input type="number" id="trayA" value="60">
+                    <label>Asistencia:</label><input type="number" id="asisA" value="80">
+                    <label>Actividades:</label><input type="number" id="actA" value="50">
+                    <label>Estrés:</label><input type="number" id="estresA" value="90">
+                    <label>Trabaja:</label><select id="trabA"><option value="Si">Sí</option><option value="No">No</option></select>
+                    <label>Jornada:</label><select id="jornA"><option value="Diurna">Diurna</option><option value="Nocturna">Nocturna</option></select>
+                </div>
+                <div class="comparador-col">
+                    <h4>Estudiante B</h4>
+                    <label>Semestre:</label><input type="number" id="semB" value="3">
+                    <label>Minutos trayecto:</label><input type="number" id="trayB" value="120">
+                    <label>Asistencia:</label><input type="number" id="asisB" value="55">
+                    <label>Actividades:</label><input type="number" id="actB" value="40">
+                    <label>Estrés:</label><input type="number" id="estresB" value="95">
+                    <label>Trabaja:</label><select id="trabB"><option value="Si">Sí</option><option value="No">No</option></select>
+                    <label>Jornada:</label><select id="jornB"><option value="Diurna">Diurna</option><option value="Nocturna">Nocturna</option></select>
+                </div>
+            </div>
+            <div style="text-align:center; margin-top:1rem;"><button class="btn-primary" onclick="compararEstudiantes()">Comparar</button></div>
+            <div id="resultadoComparacion" style="margin-top:1rem;"></div>
+        `;
+    }
+
+    // Función global para comparar
+    window.compararEstudiantes = async function() {
+        const estudianteA = {
+            Semestre: parseInt(document.getElementById('semA').value),
+            Minutos_Trayecto: parseInt(document.getElementById('trayA').value),
+            Asistencia: parseInt(document.getElementById('asisA').value),
+            Actividades: parseInt(document.getElementById('actA').value),
+            Estres: parseInt(document.getElementById('estresA').value),
+            Trabaja: document.getElementById('trabA').value,
+            Jornada: document.getElementById('jornA').value
+        };
+        const estudianteB = {
+            Semestre: parseInt(document.getElementById('semB').value),
+            Minutos_Trayecto: parseInt(document.getElementById('trayB').value),
+            Asistencia: parseInt(document.getElementById('asisB').value),
+            Actividades: parseInt(document.getElementById('actB').value),
+            Estres: parseInt(document.getElementById('estresB').value),
+            Trabaja: document.getElementById('trabB').value,
+            Jornada: document.getElementById('jornB').value
+        };
+        try {
+            const [resA, resB] = await Promise.all([
+                fetch('http://localhost:8000/predecir', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(estudianteA) }),
+                fetch('http://localhost:8000/predecir', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(estudianteB) })
+            ]);
+            if (!resA.ok || !resB.ok) throw new Error('Error en la predicción');
+            const dataA = await resA.json();
+            const dataB = await resB.json();
+            document.getElementById('resultadoComparacion').innerHTML = `
+                <div class="comparador" style="margin-top:1rem;">
+                    <div class="stat-card"><strong>Estudiante A</strong><br>Estado: ${dataA.estado}<br>Prob. riesgo: ${(dataA.probabilidad_riesgo*100).toFixed(1)}%</div>
+                    <div class="stat-card"><strong>Estudiante B</strong><br>Estado: ${dataB.estado}<br>Prob. riesgo: ${(dataB.probabilidad_riesgo*100).toFixed(1)}%</div>
+                </div>
+            `;
+        } catch (error) {
+            document.getElementById('resultadoComparacion').innerHTML = `<div style="color:red;">Error: ${error.message}</div>`;
+        }
+    };
+
+    // Eventos para botones de funcionalidad (delegación)
+    document.addEventListener('click', (e) => {
+        if (e.target.classList && e.target.classList.contains('btn-func')) {
+            const func = e.target.getAttribute('data-func');
+            if (universidadActiva !== 'compensar') return;
+            switch(func) {
+                case 'deteccion': cargarDeteccion(); break;
+                case 'envivo': cargarEnVivo(); break;
+                case 'ranking': cargarRanking(); break;
+                case 'comparador': cargarComparador(); break;
+            }
+        }
+    });
+</script>
+</body>
+</html>
